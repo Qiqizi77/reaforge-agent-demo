@@ -1,0 +1,27 @@
+# Secrets and local credentials
+.env
+*.env
+auth.json
+
+# Python/runtime caches
+__pycache__/
+*.py[cod]
+*.log
+
+# Local REAPER bridge runtime files
+bridge/runtime/
+
+# Crawler local state and downloaded community data
+knowledge-crawler/reaper-community-crawler/.crawler_data/
+knowledge-crawler/reaper-community-crawler/auth.json
+knowledge-crawler/reaper-community-crawler/photos/
+knowledge-crawler/reaper-community-crawler/data/*.db
+knowledge-crawler/reaper-community-crawler/data/*.sqlite
+knowledge-crawler/reaper-community-crawler/data/*.sqlite3
+
+# Temporary extracted copy of the downloadable demo
+downloads/ReaForge-Agent-Demo/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

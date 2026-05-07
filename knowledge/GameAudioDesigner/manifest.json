@@ -1,0 +1,60 @@
+{
+  "name": "GameAudioDesigner",
+  "source": "D:/7_DesignerSoftware/GameAudioDesigner",
+  "packagedAt": "2026-05-07",
+  "description": "Local game-audio design knowledge pack bundled into the ReaForge Agent demo.",
+  "modules": [
+    {
+      "id": "gameAudio",
+      "title": "Game Audio Principles",
+      "path": "game-audio/SKILL.md",
+      "demoUse": "Classifies REAPER tracks, creates mix priority rules, variation strategy, layering plan, and anti-pattern checks.",
+      "topics": [
+        "audio categories",
+        "priority hierarchy",
+        "SFX layering",
+        "adaptive music",
+        "3D audio",
+        "mix hierarchy",
+        "ducking rules"
+      ]
+    },
+    {
+      "id": "procedural",
+      "title": "Procedural Audio",
+      "paths": [
+        "procedural-audio/README.md",
+        "procedural-audio/SKILL.md"
+      ],
+      "demoUse": "Guides SFX Lab parameter choices, synthesis method selection, runtime parameter mapping, and generated-audio validation.",
+      "topics": [
+        "synthesized SFX",
+        "granular processing",
+        "physics-driven sound",
+        "audio-thread safety",
+        "Web Audio",
+        "Unity OnAudioFilterRead",
+        "Unreal procedural sound"
+      ]
+    },
+    {
+      "id": "wwise",
+      "title": "Wwise Integration",
+      "paths": [
+        "wwise/README.md",
+        "wwise/SKILL.md"
+      ],
+      "demoUse": "Extends the export handoff scenario with Event, SoundBank, Game Sync, RTPC, Switch, State, Spatial Audio, WAAPI, and validation checklists.",
+      "topics": [
+        "Events",
+        "SoundBanks",
+        "Init.bnk",
+        "RTPCs",
+        "States",
+        "Switches",
+        "WAAPI",
+        "Spatial Audio"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Feishu-to-REAPER Agent persona pack",
+  "source": "D:\\7_DesignerSoftware\\Feishu-to-REAPER-Agent-main",
+  "codexSkill": "C:\\Users\\14370\\.codex\\skills\\feishu-reaper-agent",
+  "demoUse": [
+    "让网页 Agent 面板采用自然、会接话的游戏音频助手语气",
+    "把自然语言意图拆成建议、追问或 REAPER bridge 命令",
+    "保留 REAPER 真实连接链路：HTTP bridge -> command queue -> Lua companion"
+  ],
+  "files": [
+    "custom_rules.md",
+    "audio-workstation-control.SKILL.md",
+    "feishu-reaper-agent.SKILL.md",
+    "openai.yaml",
+    "project-map.md"
+  ]
+}

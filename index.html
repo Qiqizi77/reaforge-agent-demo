@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ReaForge Agent | 游戏音频 AI 工作流助手</title>
+    <meta
+      name="description"
+      content="ReaForge Agent 是面向游戏音频工作者的 REAPER AI Agent demo，演示自然语言控制、ReaScript 生成、素材变体、命名与导出闭环。"
+    />
+    <link rel="preload" href="assets/hero-product.png" as="image" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="ReaForge Agent 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img">
+            <path d="M16 3 28 9v14l-12 6L4 23V9L16 3Z" />
+            <path d="M9 17h4l2-8 3 14 2-8h3" />
+          </svg>
+        </span>
+        <span>ReaForge Agent</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#demo">演示</a>
+        <a href="#live-agent">真实 Agent</a>
+        <a href="#knowledge-ops">知识库</a>
+        <a href="#sfx-lab">SFX 生成</a>
+        <a href="#workflow">工作流</a>
+        <a href="#architecture">架构</a>
+        <a href="#scorecard">评分点</a>
+        <a href="#project-showcase">成果</a>
+      </nav>
+      <a class="header-download" href="downloads/ReaForge-Agent-Demo.zip" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" />
+        </svg>
+        下载 Demo
+      </a>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <img class="hero-image" src="assets/hero-product.png" alt="AI Agent 连接数字音频工作站的产品界面" />
+        <div class="hero-scrim"></div>
+        <div class="hero-content">
+          <p class="eyebrow">Game Audio AI Agent for REAPER</p>
+          <h1 id="hero-title">用自然语言把游戏音频素材从 REAPER 推到可交付状态</h1>
+          <p class="hero-copy">
+            面向脚步、武器、UI、环境声与交互音乐制作，把重复编辑、批量命名、QA 标记、ReaScript
+            执行和中间件交接合成一个可演示闭环。
+          </p>
+          <div class="hero-actions">
+            <a class="primary-action" href="#demo">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14l11-7Z" />
+              </svg>
+              打开本地应用演示
+            </a>
+            <a class="secondary-action" href="downloads/ReaForge-Agent-Demo.zip" download>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 20h14" />
+              </svg>
+              下载客户端包
+            </a>
+          </div>
+          <div class="hero-proof" aria-label="产品状态">
+            <span>REAPER Bridge</span>
+            <span>Lua ReaScript</span>
+            <span>Web Audio SFX</span>
+            <span>Community RAG</span>
+            <span>UCS 命名</span>
+            <span>Wwise / Unity Handoff</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="value-band" aria-labelledby="value-title">
+        <div class="section-heading">
+          <p class="eyebrow">解决的真实痛点</p>
+          <h2 id="value-title">游戏音频不是缺创意，常常是被机械流程拖慢</h2>
+        </div>
+        <div class="value-grid">
+          <article>
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h10" />
+              </svg>
+            </span>
+            <h3>批量变体成本高</h3>
+            <p>脚步、布料、武器尾音需要大量轻微差异，手动复制、调 pitch、对齐和整理容易打断设计节奏。</p>
+          </article>
+          <article>
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 5h14v5H5zM5 14h14v5H5zM8 10v4m8-4v4" />
+              </svg>
+            </span>
+            <h3>命名与交付易出错</h3>
+            <p>UCS、版本号、触发器和引擎地址表需要一致，错误通常在集成或 QA 阶段才暴露。</p>
+          </article>
+          <article>
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v18M5 8h14M7 16h10" />
+              </svg>
+            </span>
+            <h3>技术门槛挡住创作</h3>
+            <p>REAPER 很强，但 ReaScript、渲染矩阵、marker、region 和中间件桥接对非程序背景不够友好。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="demo" class="demo-section" aria-labelledby="demo-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">本地 Agent 应用演示</p>
+          <h2 id="demo-title">自然语言输入，Agent 生成计划、脚本并改变 REAPER 项目状态</h2>
+        </div>
+
+        <div class="product-shell" data-mode="variations">
+          <aside class="project-panel" aria-label="项目摘要">
+            <div class="panel-title-row">
+              <span class="status-dot"></span>
+              <span>Connected to REAPER</span>
+            </div>
+            <div class="project-card">
+              <p class="label">当前项目</p>
+              <strong>RPG_Combat_Audio.rpp</strong>
+              <span>48 kHz / 24-bit / 6 tracks</span>
+            </div>
+            <div class="metric-stack">
+              <div>
+                <span id="metricTime">节省 26 分钟</span>
+                <small>本轮估算</small>
+              </div>
+              <div>
+                <span id="metricRisk">命名错误 -80%</span>
+                <small>交付风险</small>
+              </div>
+            </div>
+            <div class="tool-list" aria-label="Agent 工具">
+              <button class="tool-pill active" data-scenario="variations">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h7M4 12h12M4 17h7m10-8-3 3 3 3" />
+                </svg>
+                生成变体
+              </button>
+              <button class="tool-pill" data-scenario="qa">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+                峰值 QA
+              </button>
+              <button class="tool-pill" data-scenario="prefs">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-5v3m0 12v3M4.9 4.9 7 7m10 10 2.1 2.1M3 12h3m12 0h3M4.9 19.1 7 17m10-10 2.1-2.1" />
+                </svg>
+                桥接设置
+              </button>
+              <button class="tool-pill" data-scenario="export">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 6h16v12H4zM8 10h8M8 14h5" />
+                </svg>
+                导出交接
+              </button>
+              <button class="tool-pill" data-scenario="sfx">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 13h3l2-5 3 10 3-14 2 9h3" />
+                </svg>
+                生成音效
+              </button>
+            </div>
+            <div class="knowledge-pack" aria-label="GameAudioDesigner 知识包">
+              <p class="label">GameAudioDesigner Pack</p>
+              <strong id="knowledgeTitle">3 modules / 5 docs loaded</strong>
+              <div class="knowledge-actions">
+                <button type="button" data-knowledge="gameAudio">Game Audio</button>
+                <button type="button" data-knowledge="procedural">Procedural</button>
+                <button type="button" data-knowledge="wwise">Wwise</button>
+              </div>
+              <ul id="knowledgeBullets">
+                <li>音频类别、优先级、混音层级</li>
+                <li>程序化 SFX 与参数映射</li>
+                <li>Wwise Events、Banks、RTPC、WAAPI</li>
+              </ul>
+              <a href="knowledge/GameAudioDesigner/manifest.json" target="_blank" rel="noreferrer">查看封装清单</a>
+            </div>
+          </aside>
+
+          <section class="reaper-panel" aria-label="REAPER 项目模拟">
+            <div class="app-toolbar">
+              <div>
+                <p class="label">REAPER Project View</p>
+                <strong id="intentTitle">Footstep variation batch</strong>
+                <span id="assetAuditionStatus" class="asset-audition-status">Real audio library loaded: select a clip or press Play.</span>
+              </div>
+              <div class="transport" aria-label="播放控制">
+                <button type="button" data-transport="rewind" aria-label="回到开头">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M11 6 5 12l6 6V6Zm8 0-6 6 6 6V6Z" />
+                  </svg>
+                </button>
+                <button type="button" class="play" data-transport="play" aria-label="播放">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5v14l11-7Z" />
+                  </svg>
+                </button>
+                <button type="button" data-transport="stop" aria-label="停止">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 7h10v10H7z" />
+                  </svg>
+                </button>
+              </div>
+              <div class="library-actions">
+                <button type="button" id="importAudioLibrary">导入音效库</button>
+                <input id="audioLibraryInput" type="file" accept="audio/*" multiple hidden />
+              </div>
+            </div>
+
+            <div class="timeline" id="timeline">
+              <div class="ruler">
+                <span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span>
+              </div>
+              <div class="marker-layer" id="markerLayer"></div>
+              <div class="track-row">
+                <div class="track-head">
+                  <strong>Footsteps</strong>
+                  <span>selected</span>
+                </div>
+                <div class="lane" data-lane="footsteps">
+                  <span class="clip teal selected" data-audio="footstep" style="--left: 9%; --width: 18%;">FS_stone_base_01</span>
+                </div>
+              </div>
+              <div class="track-row">
+                <div class="track-head">
+                  <strong>Weapons</strong>
+                  <span>stems</span>
+                </div>
+                <div class="lane" data-lane="weapons">
+                  <span class="clip amber" data-audio="weapon" style="--left: 13%; --width: 16%;">WP_sword_hit_A</span>
+                  <span class="clip coral" data-audio="explosion" style="--left: 50%; --width: 22%;">EXP_barrel_tail</span>
+                </div>
+              </div>
+              <div class="track-row">
+                <div class="track-head">
+                  <strong>Ambience</strong>
+                  <span>loop</span>
+                </div>
+                <div class="lane" data-lane="ambience">
+                  <span class="clip sage" data-audio="ambience" style="--left: 20%; --width: 56%;">AMB_forest_night_loop</span>
+                </div>
+              </div>
+              <div class="track-row">
+                <div class="track-head">
+                  <strong>UI</strong>
+                  <span>events</span>
+                </div>
+                <div class="lane" data-lane="ui">
+                  <span class="clip bone" data-audio="ui" style="--left: 63%; --width: 13%;">UI_confirm_01</span>
+                  <span class="clip teal" data-audio="ui" style="--left: 79%; --width: 11%;">UI_back_01</span>
+                </div>
+              </div>
+              <div class="track-row">
+                <div class="track-head">
+                  <strong>Generated SFX</strong>
+                  <span>agent assets</span>
+                </div>
+                <div class="lane" data-lane="sfx">
+                  <span class="clip bone" data-audio="ui" style="--left: 11%; --width: 12%;">SFX_seed_slot</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="script-panel">
+              <div class="script-header">
+                <div>
+                  <p class="label">Generated ReaScript</p>
+                  <strong id="scriptName">reaforge_variations.lua</strong>
+                </div>
+                <div class="script-actions">
+                  <button type="button" id="copyScript" aria-label="复制脚本">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8 8h10v12H8zM6 16H4V4h12v2" />
+                    </svg>
+                  </button>
+                  <button type="button" id="runScript">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8 5v14l11-7Z" />
+                    </svg>
+                    模拟执行
+                  </button>
+                </div>
+              </div>
+              <pre id="scriptOutput" tabindex="0"></pre>
+            </div>
+          </section>
+
+          <aside class="chat-panel" aria-label="AI 对话面板">
+            <div class="chat-header">
+              <div>
+                <p class="label">AI Session</p>
+                <strong>ReaForge Copilot</strong>
+              </div>
+              <span id="bridgeStatus">Bridge healthy</span>
+            </div>
+            <div class="chat-stream" id="chatStream" aria-live="polite"></div>
+            <div class="plan-box">
+              <p class="label">Agent Plan</p>
+              <ol id="planList"></ol>
+            </div>
+            <div class="prompt-bank" aria-label="演示提示词">
+              <button type="button" data-scenario="variations">脚步变体</button>
+              <button type="button" data-scenario="qa">爆炸峰值 QA</button>
+              <button type="button" data-scenario="prefs">打开设置</button>
+              <button type="button" data-scenario="export">Unity 交接</button>
+              <button type="button" data-scenario="sfx">AI 生成音效</button>
+            </div>
+            <form class="chat-form" id="chatForm">
+              <input
+                id="chatInput"
+                name="prompt"
+                autocomplete="off"
+                value="把选中的 footstep 做 5 个变体，轻微随机音高和时间，并按 UCS 命名"
+                aria-label="输入自然语言指令"
+              />
+              <button type="submit" aria-label="发送指令">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 12 20 4l-4 16-4-6-8-2Z" />
+                </svg>
+              </button>
+            </form>
+          </aside>
+        </div>
+      </section>
+
+      <section id="live-agent" class="live-agent-section" aria-labelledby="live-agent-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">Live Local Agent Bridge</p>
+          <h2 id="live-agent-title">真实连接本机 REAPER：自然语言输入、Agent 对答、Bridge 执行、REAPER 同步</h2>
+          <p class="section-copy">
+            这个区块不是模拟动画。页面会探测本机 `http://127.0.0.1:8765` bridge；REAPER 中运行 companion Lua 后，
+            Agent 才会显示已连接，并把自然语言命令同步为真实 ReaScript 操作。
+          </p>
+        </div>
+
+        <div class="live-agent-shell">
+          <aside class="live-status-panel" aria-label="真实 Bridge 状态">
+            <div class="live-status-card">
+              <p class="label">Bridge</p>
+              <strong id="liveBridgeStatus">Not checked</strong>
+              <span id="liveBridgeDetail">点击检测，或先运行 bridge/start_live_bridge.ps1。</span>
+            </div>
+            <div class="live-status-card">
+              <p class="label">REAPER Companion</p>
+              <strong id="liveReaperStatus">Unknown</strong>
+              <span id="liveReaperDetail">在 REAPER 里运行 bridge/reaforge_reaper_companion.lua 后会出现心跳。</span>
+            </div>
+            <div class="live-actions">
+              <button type="button" id="checkLiveBridge">检测 Bridge</button>
+              <button type="button" id="openBridgeDocs">查看运行说明</button>
+            </div>
+            <div class="live-capabilities">
+              <p class="label">可执行动作</p>
+              <ul>
+                <li>创建脚步/武器/UI/SFX 占位素材与命名</li>
+                <li>生成 3-5 个游戏音效变体 item</li>
+                <li>写入 QA marker、region 和交付标记</li>
+                <li>生成 Unity/Wwise 交付提示</li>
+              </ul>
+            </div>
+          </aside>
+
+          <section class="live-chat-panel" aria-label="真实 Agent 对话">
+            <div class="live-chat-head">
+              <div>
+                <p class="label">Live Agent Session</p>
+                <strong>ReaForge Live Operator</strong>
+              </div>
+              <span id="liveModeBadge">Local HTTP Bridge</span>
+            </div>
+            <div id="liveChatStream" class="live-chat-stream" aria-live="polite"></div>
+            <form id="liveAgentForm" class="live-agent-form">
+              <textarea
+                id="liveAgentInput"
+                rows="4"
+                placeholder="例如：给当前脚步素材做 5 个变体，按 FS_Footstep_Stone_Play_## 命名，并在 REAPER 里加 ready region"
+              ></textarea>
+              <button type="submit">发送并执行到 REAPER</button>
+            </form>
+          </section>
+
+          <aside class="live-command-panel" aria-label="真实命令预览">
+            <p class="label">Command Preview</p>
+            <pre id="liveCommandPreview"></pre>
+            <div class="live-result">
+              <p class="label">Bridge Result</p>
+              <strong id="liveResultTitle">等待命令</strong>
+              <span id="liveResultBody">检测 bridge 后会显示真实执行状态。</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="knowledge-ops" class="knowledge-ops-section" aria-labelledby="knowledge-ops-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">REAPER Knowledge Ops</p>
+          <h2 id="knowledge-ops-title">新增社区知识库采集、AI 清洗分类、人工审核与 Agent RAG 发布闭环</h2>
+          <p class="section-copy">
+            合并自 `D:\7_DesignerSoftware\20260505`：用 Playwright 抓取 REAPER 中文社区帖子，AI
+            提炼分类、标签、摘要、核心逻辑、使用步骤和常见坑点，再进入 SQLite 与 Streamlit 审核后台，最后作为 Agent 回答和 REAPER 操作建议的知识来源。
+          </p>
+        </div>
+
+        <div class="knowledge-ops-shell">
+          <aside class="knowledge-source-panel" aria-label="知识库源码包">
+            <div class="source-package">
+              <p class="label">Merged Source Package</p>
+              <strong>knowledge-crawler/reaper-community-crawler</strong>
+              <span>Playwright crawler + SQLite + Streamlit review console</span>
+            </div>
+            <div class="code-link-grid">
+              <a href="knowledge-crawler/reaper-community-crawler/crawler.py" target="_blank" rel="noreferrer">crawler.py</a>
+              <a href="knowledge-crawler/reaper-community-crawler/database.py" target="_blank" rel="noreferrer">database.py</a>
+              <a href="knowledge-crawler/reaper-community-crawler/app_review.py" target="_blank" rel="noreferrer">app_review.py</a>
+              <a href="knowledge-crawler/reaper-community-crawler/README_Crawler.md" target="_blank" rel="noreferrer">README</a>
+            </div>
+            <div class="knowledge-command-box">
+              <p class="label">Local Runbook</p>
+              <pre>python crawler.py
+streamlit run app_review.py --server.port 8502</pre>
+            </div>
+            <div class="knowledge-metrics" aria-label="知识库价值指标">
+              <div>
+                <strong id="knowledgeMetricPosts">18</strong>
+                <span>待采集帖子</span>
+              </div>
+              <div>
+                <strong id="knowledgeMetricReviewed">7</strong>
+                <span>已审核知识</span>
+              </div>
+              <div>
+                <strong id="knowledgeMetricReady">5</strong>
+                <span>可进入 RAG</span>
+              </div>
+            </div>
+          </aside>
+
+          <section class="knowledge-pipeline-panel" aria-label="AI 知识库流水线">
+            <div class="pipeline-toolbar">
+              <div>
+                <p class="label">Pipeline Demo</p>
+                <strong id="knowledgeStageTitle">Fetch community posts</strong>
+              </div>
+              <div class="pipeline-actions">
+                <button type="button" data-knowledge-stage="fetch">抓取</button>
+                <button type="button" data-knowledge-stage="classify">AI 分类</button>
+                <button type="button" data-knowledge-stage="review">人工审核</button>
+                <button type="button" data-knowledge-stage="publish">发布到 Agent</button>
+              </div>
+            </div>
+            <div class="pipeline-steps" aria-label="知识流水线步骤">
+              <div class="pipeline-step active" data-pipeline-step="fetch">
+                <span>01</span>
+                <strong>Fetch</strong>
+                <p>Playwright 登录社区，按日期/关键词增量抓取帖子和图片。</p>
+              </div>
+              <div class="pipeline-step" data-pipeline-step="clean">
+                <span>02</span>
+                <strong>Clean</strong>
+                <p>过滤表情、感谢语、图片元数据，保留可学习的技术内容。</p>
+              </div>
+              <div class="pipeline-step" data-pipeline-step="classify">
+                <span>03</span>
+                <strong>AI Categorize</strong>
+                <p>输出 Resource、Skill、QA、Project、Other 和 3 个关键标签。</p>
+              </div>
+              <div class="pipeline-step" data-pipeline-step="review">
+                <span>04</span>
+                <strong>Human Review</strong>
+                <p>Streamlit 后台统一保存分类、标签、视觉支持和技能帖状态。</p>
+              </div>
+              <div class="pipeline-step" data-pipeline-step="publish">
+                <span>05</span>
+                <strong>RAG Publish</strong>
+                <p>SQLite 硬过滤 + 标签检索，把已审核帖子交给 Agent 引用。</p>
+              </div>
+            </div>
+
+            <div class="knowledge-review-console" aria-label="审核后台演示">
+              <div class="review-sidebar">
+                <p class="label">Filters</p>
+                <button type="button" class="active" data-knowledge-filter="all">全部</button>
+                <button type="button" data-knowledge-filter="Resource">Resource</button>
+                <button type="button" data-knowledge-filter="Skill">Skill</button>
+                <button type="button" data-knowledge-filter="QA">QA</button>
+                <button type="button" data-knowledge-filter="Project">Project</button>
+              </div>
+              <div class="review-detail">
+                <div class="review-detail-head">
+                  <div>
+                    <p class="label">AI Extracted Knowledge</p>
+                    <strong id="knowledgePostTitle">脚步素材批量变体脚本分享</strong>
+                  </div>
+                  <span id="knowledgePostBadge">Resource</span>
+                </div>
+                <p id="knowledgeSummary">提供一个 Lua 脚本，用于把选中的脚步 item 批量复制成轻微 pitch/time 随机的可交付变体。</p>
+                <div id="knowledgeTags" class="knowledge-tags"></div>
+                <div class="review-fields">
+                  <div>
+                    <span>core_logic</span>
+                    <p id="knowledgeCore">保留原始 item，复制到同轨道或目标轨，随机扰动 pitch 与 start offset，并按 UCS 风格补齐序号。</p>
+                  </div>
+                  <div>
+                    <span>usage_steps</span>
+                    <p id="knowledgeSteps">选择素材 -> 运行 ReaScript -> 检查 region/命名 -> 导出到 Unity/Wwise 表。</p>
+                  </div>
+                  <div>
+                    <span>troubleshooting</span>
+                    <p id="knowledgeTrouble">避免覆盖原始 take；随机范围过大会破坏材质一致性；批量操作需要 undo block。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside class="agent-rag-panel" aria-label="Agent RAG 效果">
+            <p class="label">Agent Answer Upgrade</p>
+            <strong>从“会执行”升级为“会吸收社区经验再执行”</strong>
+            <div class="rag-query-box">
+              <span>用户问题</span>
+              <p>脚步变体怎么做才不会机械重复？</p>
+            </div>
+            <div class="rag-answer-box">
+              <span>RAG 增强回答</span>
+              <p id="knowledgeAgentAnswer">
+                先用已审核 Skill/Resource 帖过滤出脚步、Lua、随机化相关知识，再给出 REAPER 内可执行步骤：保留原素材、限制 pitch 在 ±3%、随机起点小于 20ms、写入 ready region，并让 Lua companion 在 undo block 内执行。
+              </p>
+            </div>
+            <ul class="rag-proof-list">
+              <li>增量更新：`check_needs_update()` 避免重复抓取</li>
+              <li>人工闭环：`app_review.py` 修正 AI 分类并标记审核</li>
+              <li>工程接口：`get_posts_by_metadata()` 给 Agent 做硬过滤</li>
+              <li>可扩展：预留多模态图片分析与技术手册字段</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="sfx-lab" class="sfx-section" aria-labelledby="sfx-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">AI Game SFX Lab</p>
+          <h2 id="sfx-title">把“我想要一个游戏音效”变成可播放、可下载、可导入 REAPER 的 WAV 素材</h2>
+          <p class="section-copy">
+            参考浏览器游戏音效生成器的思路，演示版使用 Web Audio 在本地合成，不依赖网络模型。
+            AI 的角色是把中文需求翻译成声音设计参数、生成命名和导入计划，形成从创意到资产入库的闭环。
+          </p>
+        </div>
+
+        <div class="sfx-shell">
+          <aside class="sfx-control-panel" aria-label="游戏音效生成控制">
+            <label for="sfxPrompt">自然语言需求</label>
+            <textarea id="sfxPrompt" rows="4">生成一个科幻 UI 确认点击声，短促、清脆、适合背包按钮</textarea>
+            <div class="sfx-presets" aria-label="音效预设">
+              <div id="sfxPresetGrid" class="sfx-preset-grid"></div>
+            </div>
+            <div class="sfx-mode-grid" aria-label="合成引擎">
+              <button type="button" data-sfx-engine="sfxr">SFXR</button>
+              <button type="button" data-sfx-engine="footsteppr">Footsteppr</button>
+            </div>
+            <div class="sfx-choice-block">
+              <p class="label">基础波形</p>
+              <div id="sfxWaveformChoices" class="sfx-waveform-grid"></div>
+            </div>
+            <div class="sfx-choice-block">
+              <p class="label">脚步材质</p>
+              <div id="sfxTerrainChoices" class="sfx-terrain-grid"></div>
+            </div>
+            <div class="control-row">
+              <label for="sfxIntensity">强度 <span id="sfxIntensityValue">64</span></label>
+              <input id="sfxIntensity" type="range" min="10" max="100" value="64" />
+            </div>
+            <div class="control-row">
+              <label for="sfxVariations">变体数量 <span id="sfxVariationsValue">3</span></label>
+              <input id="sfxVariations" type="range" min="1" max="5" value="3" />
+            </div>
+            <button type="button" class="primary-action full-width" id="generateSfx">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v18M5 8h14M7 16h10" />
+              </svg>
+              生成可播放 WAV
+            </button>
+            <div id="sfxParamSections" class="sfx-param-sections"></div>
+          </aside>
+
+          <section class="sfx-preview" aria-label="生成结果">
+            <div class="sfx-preview-head">
+              <div>
+                <p class="label">AI 解析结果</p>
+                <strong id="sfxIntent">UI micro interaction / clean transient</strong>
+              </div>
+              <span id="sfxBadge">本地合成</span>
+            </div>
+            <canvas id="sfxWaveform" width="860" height="210" aria-label="生成音效波形"></canvas>
+            <div id="sfxStats" class="sfx-stats-grid" aria-label="音频统计"></div>
+            <div class="sfx-format-row" aria-label="采样率和位深">
+              <div>
+                <span>采样率</span>
+                <button type="button" data-sfx-sample-rate="44100">44.1k</button>
+                <button type="button" data-sfx-sample-rate="22050">22.05k</button>
+                <button type="button" data-sfx-sample-rate="11025">11.025k</button>
+                <button type="button" data-sfx-sample-rate="8000">8k</button>
+              </div>
+              <div>
+                <span>位深</span>
+                <button type="button" data-sfx-bit-depth="16">16 bit</button>
+                <button type="button" data-sfx-bit-depth="8">8 bit</button>
+              </div>
+            </div>
+            <div class="sfx-actions">
+              <button type="button" id="playSfx">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14l11-7Z" />
+                </svg>
+                播放当前变体
+              </button>
+              <a id="downloadSfx" href="#" download="ReaForge_SFX.wav">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v10m0 0 4-4m-4 4-4-4M5 20h14" />
+                </svg>
+                下载 WAV
+              </a>
+              <button type="button" id="sendSfxToReaper">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 12h12m0 0-4-4m4 4-4 4M20 5v14" />
+                </svg>
+                加入 REAPER 队列
+              </button>
+            </div>
+            <div class="sfx-export-row" aria-label="导出格式">
+              <button type="button" data-sfx-export="wav">Download .wav</button>
+              <button type="button" data-sfx-export="json">Download .json</button>
+              <button type="button" data-sfx-export="mp3">Download .mp3</button>
+              <button type="button" data-sfx-export="ogg">Download .ogg</button>
+              <button type="button" id="saveSfxHistory">保存到历史</button>
+            </div>
+            <div id="sfxStatus" class="sfx-status" role="status"></div>
+          </section>
+
+          <aside class="sfx-output-panel" aria-label="生成资产列表">
+            <p class="label">Generated Assets</p>
+            <div id="sfxAssetList" class="asset-list"></div>
+            <div class="sfx-plan">
+              <p class="label">Agent Handoff</p>
+              <ul id="sfxHandoff">
+                <li>解析音效意图并选择合成器策略</li>
+                <li>生成 3 个可试听变体与 UCS 风格命名</li>
+                <li>下载 WAV 或加入 REAPER import queue</li>
+              </ul>
+            </div>
+            <div class="sfx-history">
+              <div class="panel-title-row">
+                <p class="label">History</p>
+                <button type="button" id="exportSfxHistoryZip">批量导出 ZIP</button>
+              </div>
+              <div id="sfxHistoryList" class="sfx-history-list"></div>
+            </div>
+            <div class="sfx-json-panel">
+              <p class="label">参数 JSON</p>
+              <textarea id="sfxJsonEditor" rows="8" aria-label="参数 JSON 编辑器"></textarea>
+              <div class="json-actions">
+                <button type="button" id="copySfxJson">复制 JSON</button>
+                <button type="button" id="applySfxJson">应用 JSON</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="workflow" class="workflow-section" aria-labelledby="workflow-title">
+        <div class="section-heading">
+          <p class="eyebrow">完整闭环</p>
+          <h2 id="workflow-title">从灵感到游戏引擎资产，保留人类审核和可撤销执行</h2>
+        </div>
+        <div class="workflow-rail">
+          <article>
+            <span>01</span>
+            <h3>听懂上下文</h3>
+            <p>读取选中素材、region、marker、轨道名、渲染设置与已有命名规则，避免只做脱离工程的聊天。</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>拆成工具计划</h3>
+            <p>先解释要做的操作，再生成 ReaScript / 分析任务 / 命名映射，关键动作可预览。</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Bridge 执行</h3>
+            <p>本地 Lua Bridge 接收命令，所有修改包在 undo block 内，失败返回明确错误。</p>
+          </article>
+          <article>
+            <span>04</span>
+            <h3>交付与复盘</h3>
+            <p>输出 WAV、UCS 名称、Unity 地址表、Wwise 对象草案和 QA 标记，形成可查记录。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="architecture" class="architecture-section" aria-labelledby="architecture-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">技术实现</p>
+          <h2 id="architecture-title">Agent 不是替代 DAW，而是把 REAPER 的公开 API 包成可对话工具</h2>
+        </div>
+        <div class="architecture-grid">
+          <div class="arch-diagram" aria-label="技术架构图">
+            <div class="arch-node user">音频设计师</div>
+            <div class="arch-line"></div>
+            <div class="arch-node agent">LLM Planner<br />Tool Router</div>
+            <div class="arch-line"></div>
+            <div class="arch-node bridge">Local Bridge<br />Lua / WebSocket</div>
+            <div class="arch-line"></div>
+            <div class="arch-node reaper">REAPER<br />ReaScript API</div>
+          </div>
+          <div class="tech-notes">
+            <article>
+              <h3>AI 深度</h3>
+              <p>LLM 负责意图识别、任务分解、SFX 参数规划、API 检索、脚本生成和结果解释；音频工具负责合成、峰值、静音、响度、频谱与分类。</p>
+            </article>
+            <article>
+              <h3>稳定性</h3>
+              <p>所有执行动作可预览、可撤销、可回放；敏感步骤先给计划和脚本，演示版默认模拟执行，避免现场依赖 REAPER 环境。</p>
+            </article>
+            <article>
+              <h3>可扩展</h3>
+              <p>工具层可以继续接更强的音效生成模型、Wwise WAAPI、Unity Addressables、Git LFS、素材库检索和团队模板。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="scorecard" class="score-section" aria-labelledby="score-title">
+        <div class="section-heading">
+          <p class="eyebrow">评分维度映射</p>
+          <h2 id="score-title">Demo 直接围绕完整性、创新性、技术实现性展开</h2>
+        </div>
+        <div class="score-grid expanded">
+          <article class="score-card">
+            <span>50%</span>
+            <h3>完整性与价值</h3>
+            <ul>
+              <li><strong>解决痛点：</strong>游戏音频制作中批量变体、命名、QA、REAPER 自动化、Unity/Wwise 交付和知识复用都高度重复且容易出错。</li>
+              <li><strong>AI 关键作用：</strong>把自然语言需求拆成声音设计判断、REAPER payload、SFX 合成参数、知识库检索与交付计划。</li>
+              <li><strong>闭环落地：</strong>官网下载安装包，本地 bridge 连接真实 REAPER，Lua companion 执行，SFX 可播放下载，知识库可采集审核后进入 RAG。</li>
+              <li><strong>Demo 稳定：</strong>网页静态可演示；bridge/companion 在线时可真实同步；Agent 离线时仍有降级演示路径。</li>
+              <li><strong>实际价值：</strong>减少素材复制、脚本查询、命名检查、交付整理和经验检索时间，适合小团队快速迭代。</li>
+            </ul>
+          </article>
+          <article class="score-card">
+            <span>25%</span>
+            <h3>创新性</h3>
+            <ul>
+              <li><strong>AI 相关创新：</strong>垂直 Agent 同时覆盖对话、REAPER 控制、Web Audio SFX、社区知识库 RAG 和人工审核。</li>
+              <li><strong>差异化亮点：</strong>不是通用聊天机器人，而是围绕游戏音频资产生命周期，从“生成声音”到“放进 REAPER/引擎”。</li>
+              <li><strong>可复用推广：</strong>同一架构可替换成 Wwise、Unity、FMOD、Nuendo、素材库检索或团队私有知识库。</li>
+            </ul>
+          </article>
+          <article class="score-card">
+            <span>25%</span>
+            <h3>技术实现性</h3>
+            <ul>
+              <li><strong>AI 深度：</strong>LLM/本地 Agent 负责意图理解、任务分解、RAG 检索、SFX 参数化、ReaScript 操作解释和执行反馈。</li>
+              <li><strong>架构合理：</strong>前端展示与交互、本机 Python bridge、REAPER Lua companion、Feishu Agent CLI、知识库 SQLite 解耦。</li>
+              <li><strong>工程规范：</strong>可预览 payload、心跳检测、外部 Agent 优先、源码包随 demo 分发、敏感 `.env` 不进入下载包。</li>
+              <li><strong>扩展性：</strong>可接真实音频模型、向量库、WAAPI、团队素材库、云端协作和批处理渲染农场。</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="project-showcase" class="showcase-section" aria-labelledby="showcase-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">总项目结果展示</p>
+          <h2 id="showcase-title">评审可直接查看的成果、代码、亮点与 AI 工程化说明</h2>
+        </div>
+        <div class="showcase-grid">
+          <article>
+            <span>1</span>
+            <h3>Demo 展示</h3>
+            <p>打开 `index.html` 即可展示官网、本地应用界面、真实 Agent 对话、SFX 生成器、REAPER Project View、知识库采集审核和评分映射。启动 bridge 后可用真实 REAPER 验证。</p>
+          </article>
+          <article>
+            <span>2</span>
+            <h3>核心代码展示</h3>
+            <p>`web-agent-core.js` 负责 Live 对话与自动命令捕捉；`bridge/reaforge_http_bridge.py` 对接本机 Agent 和 REAPER；`reaforge_reaper_companion.lua` 在 REAPER 侧执行；`knowledge-crawler` 展示 RAG 知识工程。</p>
+          </article>
+          <article>
+            <span>3</span>
+            <h3>项目亮点介绍</h3>
+            <p>同一个 demo 内完成“自然语言创作需求 -> 声音/知识判断 -> 可播放素材 -> REAPER 同步 -> QA/交付 -> 社区知识沉淀”的闭环。</p>
+          </article>
+          <article>
+            <span>4</span>
+            <h3>AI 亮点介绍</h3>
+            <p>人负责听感目标、审核和最终判断；AI 负责拆解任务、生成执行计划、调用工具、结构化社区经验、给出可执行且可追溯的音频工作流建议。</p>
+          </article>
+          <article>
+            <span>5</span>
+            <h3>补充信息</h3>
+            <p>演示版本不做收费系统，聚焦评分所需的完整流程、差异化功能和工程可行性。下载包包含前端、bridge、Lua companion、本地 Agent 封装与知识库源码。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="sources-section" aria-labelledby="sources-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">依据与参考</p>
+          <h2 id="sources-title">Demo 的设计参考了公开资料，避免凭空设想</h2>
+        </div>
+        <div class="source-links">
+          <a href="https://www.reaperagent.com/docs" target="_blank" rel="noreferrer">Reagent Docs</a>
+          <a href="https://www.reaper.fm/sdk/reascript/reascripthelp.html" target="_blank" rel="noreferrer">REAPER ReaScript API</a>
+          <a href="https://mowangblog.github.io/game-sfx-generator-web/" target="_blank" rel="noreferrer">Game SFX Generator Web</a>
+          <a href="https://github.com/audiokinetic/ReaWwise" target="_blank" rel="noreferrer">Audiokinetic ReaWwise</a>
+          <a href="https://www.lkctools.com/" target="_blank" rel="noreferrer">LKC Tools game-audio workflows</a>
+          <a href="knowledge-crawler/reaper-community-crawler/README_Crawler.md" target="_blank" rel="noreferrer">Merged Knowledge Crawler</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <strong>ReaForge Agent Demo</strong>
+      <span>界面演示与功能演示版本，不包含收费系统。所有 REAPER 操作在演示页中为模拟执行。</span>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="sfx-workbench.js"></script>
+    <script src="agent-persona.js"></script>
+    <script src="web-agent-core.js"></script>
+    <script src="knowledge-crawler-demo.js"></script>
+  </body>
+</html>
