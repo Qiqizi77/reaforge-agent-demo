@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -28,6 +29,11 @@ COMMAND_JSON = RUNTIME / "command.json"
 COMMAND_TXT = RUNTIME / "command.txt"
 HEARTBEAT_TXT = RUNTIME / "heartbeat.txt"
 RESULT_TXT = RUNTIME / "result.txt"
+PACKAGED_FEISHU_AGENT_DIR = PROJECT_ROOT / "local-agent" / "Feishu-to-REAPER-Agent-main"
+EXTERNAL_FEISHU_AGENT_DIR = Path(
+    os.environ.get("REAFORGE_AGENT_ROOT", r"D:\7_DesignerSoftware\Feishu-to-REAPER-Agent-main")
+)
+KNOWLEDGE_CRAWLER_DIR = PROJECT_ROOT / "knowledge-crawler" / "reaper-community-crawler"
 
 
 def now_ms() -> int:
@@ -57,6 +63,126 @@ def write_atomic(path: Path, text: str) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(text, encoding="utf-8", newline="\n")
     os.replace(tmp, path)
+
+
+def agent_main_path(agent_dir: Path) -> Path:
+    return agent_dir / "code" / "main.py"
+
+
+def candidate_agent_dirs() -> list[Path]:
+    candidates: list[Path] = []
+    for path in (EXTERNAL_FEISHU_AGENT_DIR, PACKAGED_FEISHU_AGENT_DIR):
+        if not any(str(path).lower() == str(existing).lower() for existing in candidates):
+            candidates.append(path)
+    return candidates
+
+
+def resolve_feishu_agent_dir() -> Path:
+    for agent_dir in candidate_agent_dirs():
+        if agent_main_path(agent_dir).exists():
+            return agent_dir
+    return candidate_agent_dirs()[0]
+
+
+def feishu_agent_status() -> dict[str, Any]:
+    agent_dir = resolve_feishu_agent_dir()
+    entry = agent_main_path(agent_dir)
+    candidates = [
+        {
+            "projectDir": str(candidate),
+            "entry": str(agent_main_path(candidate)),
+            "available": agent_main_path(candidate).exists(),
+            "hasEnv": (candidate / ".env").exists(),
+        }
+        for candidate in candidate_agent_dirs()
+    ]
+    return {
+        "available": entry.exists(),
+        "projectDir": str(agent_dir),
+        "entry": str(entry),
+        "hasEnv": (agent_dir / ".env").exists(),
+        "mode": "cli",
+        "source": "external" if str(agent_dir).lower() == str(EXTERNAL_FEISHU_AGENT_DIR).lower() else "packaged",
+        "candidates": candidates,
+    }
+
+
+def knowledge_crawler_status() -> dict[str, Any]:
+    crawler = KNOWLEDGE_CRAWLER_DIR / "crawler.py"
+    database = KNOWLEDGE_CRAWLER_DIR / "database.py"
+    review = KNOWLEDGE_CRAWLER_DIR / "app_review.py"
+    return {
+        "available": crawler.exists() and database.exists() and review.exists(),
+        "projectDir": str(KNOWLEDGE_CRAWLER_DIR),
+        "crawler": str(crawler),
+        "database": str(database),
+        "reviewApp": str(review),
+        "mode": "playwright-sqlite-streamlit",
+    }
+
+
+def clean_agent_output(stdout: str, stderr: str) -> str:
+    text = (stdout or "").strip()
+    if not text:
+        text = (stderr or "").strip()
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text[-6000:] if len(text) > 6000 else text
+
+
+def run_feishu_agent(prompt: str) -> dict[str, Any]:
+    status = feishu_agent_status()
+    if not prompt:
+        return {"ok": False, "available": status["available"], "answer": "", "message": "No prompt was provided."}
+    if not status["available"]:
+        return {
+            "ok": False,
+            "available": False,
+            "answer": "",
+            "message": "Feishu-to-REAPER Agent was not found. Set REAFORGE_AGENT_ROOT or keep it under local-agent/Feishu-to-REAPER-Agent-main.",
+        }
+
+    agent_dir = Path(status["projectDir"])
+    code_dir = agent_dir / "code"
+    env = os.environ.copy()
+    env.setdefault("PYTHONUTF8", "1")
+    env.setdefault("PYTHONIOENCODING", "utf-8")
+    env.setdefault("ENABLE_REAPER_CONTROLLER", "true")
+    env.setdefault("USE_WEBHOOK", "false")
+    env["PYTHONPATH"] = str(code_dir) + os.pathsep + env.get("PYTHONPATH", "")
+
+    timeout = int(os.environ.get("REAFORGE_AGENT_TIMEOUT", "120"))
+    try:
+        completed = subprocess.run(
+            [sys.executable, "main.py", "-p", prompt, "--no-stream"],
+            cwd=str(code_dir),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        return {
+            "ok": False,
+            "available": True,
+            "answer": "",
+            "message": f"Feishu-to-REAPER Agent timed out after {timeout}s. Check API key, dependencies, or RAG startup.",
+        }
+    except Exception as exc:  # noqa: BLE001 - surface local agent startup issues to the UI.
+        return {"ok": False, "available": True, "answer": "", "message": f"Feishu-to-REAPER Agent failed to start: {exc}"}
+
+    answer = clean_agent_output(completed.stdout, completed.stderr)
+    return {
+        "ok": completed.returncode == 0,
+        "available": True,
+        "projectDir": str(agent_dir),
+        "exitCode": completed.returncode,
+        "answer": answer,
+        "message": answer
+        if answer
+        else ("Feishu-to-REAPER Agent returned no text." if completed.returncode == 0 else "Feishu-to-REAPER Agent failed."),
+    }
 
 
 def clean_value(value: Any) -> str:
@@ -179,6 +305,14 @@ def health_payload() -> dict[str, Any]:
     result = read_kv(RESULT_TXT)
     heartbeat_ms = int(heartbeat.get("timestampMs") or "0") if heartbeat.get("timestampMs", "0").isdigit() else 0
     age_ms = now_ms() - heartbeat_ms if heartbeat_ms else None
+    if HEARTBEAT_TXT.exists() and (not heartbeat_ms or heartbeat_ms < 1_000_000_000_000 or age_ms is None or age_ms < 0 or age_ms > 60_000):
+        # Older companion builds wrote reaper.time_precise() instead of epoch ms.
+        # Use the heartbeat file's mtime as a compatibility fallback.
+        try:
+            heartbeat_ms = int(HEARTBEAT_TXT.stat().st_mtime * 1000)
+            age_ms = now_ms() - heartbeat_ms
+        except OSError:
+            pass
     connected = bool(heartbeat_ms and age_ms is not None and age_ms < 8000)
     payload: dict[str, Any] = {
         "bridge": True,
@@ -187,6 +321,8 @@ def health_payload() -> dict[str, Any]:
         "heartbeatAgeMs": age_ms,
         "reaperVersion": heartbeat.get("version", ""),
         "project": heartbeat.get("project", ""),
+        "feishuAgent": feishu_agent_status(),
+        "knowledgeCrawler": knowledge_crawler_status(),
     }
     if result:
         payload["lastResult"] = {
@@ -228,16 +364,46 @@ class BridgeHandler(BaseHTTPRequestHandler):
         if self.path.split("?", 1)[0] in ("/", "/health", "/status"):
             self.send_json(200, health_payload())
             return
+        if self.path.split("?", 1)[0] == "/agent-status":
+            self.send_json(200, feishu_agent_status())
+            return
         self.send_json(404, {"error": "not_found"})
 
     def do_POST(self) -> None:
-        if self.path.split("?", 1)[0] != "/command":
+        route = self.path.split("?", 1)[0]
+        if route not in ("/agent-chat", "/command"):
             self.send_json(404, {"error": "not_found"})
             return
         try:
             length = min(int(self.headers.get("Content-Length", "0")), 128 * 1024)
             raw = self.rfile.read(length).decode("utf-8")
-            command = normalize_command(json.loads(raw or "{}"))
+            payload = json.loads(raw or "{}")
+            if route == "/agent-chat":
+                prompt = clean_value(payload.get("prompt", ""))
+                agent_result = run_feishu_agent(prompt)
+                self.send_json(
+                    200 if agent_result.get("ok") else 503,
+                    {
+                        "ok": bool(agent_result.get("ok")),
+                        "answer": agent_result.get("answer") or agent_result.get("message") or "",
+                        "message": agent_result.get("message") or "",
+                        "agent": agent_result,
+                        "health": health_payload(),
+                    },
+                )
+                return
+
+            command = normalize_command(payload)
+            if payload.get("skipAgent"):
+                agent_result = {
+                    "ok": True,
+                    "available": feishu_agent_status().get("available", False),
+                    "skipped": True,
+                    "answer": "",
+                    "message": "Command accepted by local bridge. Agent chat was already handled by /agent-chat.",
+                }
+            else:
+                agent_result = run_feishu_agent(command["prompt"])
             ensure_runtime()
             write_atomic(COMMAND_JSON, json.dumps(command, ensure_ascii=False, indent=2))
             write_atomic(COMMAND_TXT, command_to_kv(command))
@@ -246,8 +412,10 @@ class BridgeHandler(BaseHTTPRequestHandler):
                 {
                     "accepted": True,
                     "id": command["id"],
-                    "message": "Command accepted by local bridge. Waiting for REAPER companion to poll and execute.",
+                    "message": agent_result.get("message")
+                    or "Command accepted by local bridge. Waiting for REAPER companion to poll and execute.",
                     "command": command,
+                    "agent": agent_result,
                     "health": health_payload(),
                 },
             )

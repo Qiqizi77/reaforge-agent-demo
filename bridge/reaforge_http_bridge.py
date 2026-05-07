@@ -150,7 +150,7 @@ def run_feishu_agent(prompt: str) -> dict[str, Any]:
     env.setdefault("USE_WEBHOOK", "false")
     env["PYTHONPATH"] = str(code_dir) + os.pathsep + env.get("PYTHONPATH", "")
 
-    timeout = int(os.environ.get("REAFORGE_AGENT_TIMEOUT", "45"))
+    timeout = int(os.environ.get("REAFORGE_AGENT_TIMEOUT", "120"))
     try:
         completed = subprocess.run(
             [sys.executable, "main.py", "-p", prompt, "--no-stream"],

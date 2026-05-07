@@ -1,5 +1,15 @@
 # 5 分钟演示讲稿
 
+## 新增讲法：展示“REAPER 音频搭子”
+
+进入右侧 Agent 面板时，不要把它讲成按钮合集。可以直接输入一句自然语言：“这段脚步有点软，帮我做硬一点的石地变体。”然后强调三件事：它先判断听感问题，再更新 REAPER Project View 和计划，最后把同样的意图在 Live Agent 面板转成 bridge payload，真实 bridge 在线时会同步到本机 REAPER。
+
+这个板块的评分价值是：完整闭环从“说需求”到“生成步骤/脚本/项目变化/bridge 同步”；创新点是游戏音频语境的自然对话，而不是通用聊天；技术实现是 `feishu-reaper-agent` 人格规则、前端意图路由、本地 HTTP bridge 和 REAPER Lua companion 组合。
+
+## 关键演示修正：网页直接可聊
+
+Live 面板现在不依赖 bridge 才能回答。先输入“你好”，它会正常以 Agent 身份回应；再输入“脚步太软，做 5 个石地变体”，右侧会自动出现 `create_variations` payload；输入“播放当前工程”“爆炸太糊查峰值”“整理 Wwise 交付”也会自动捕捉 REAPER 意图。Bridge 只是把 payload 同步到真实 REAPER 的增强链路，不影响现场演示。
+
 ## 0:00 - 0:35 开场
 
 这是 ReaForge Agent，一个专门协助游戏音频工作者使用 REAPER 的 AI Agent。它解决的不是“AI 生成一段声音”这么单点的问题，而是占位音效制作、批量变体、规范命名、QA 标记、REAPER 导入和引擎交付这一整条链路。
@@ -31,6 +41,8 @@ Project View 里的 clip 可以真实试听，顶部倒退、播放、停止按�
 
 ## 3:05 - 4:15 AI Game SFX Lab
 
+如果希望突出“AI 不只是会聊天”，可以先停在新增的 “REAPER Knowledge Ops” 板块：依次点“抓取”“AI 分类”“人工审核”“发布到 Agent”。这里展示从 REAPER 社区帖子到 SQLite 知识库，再到 Agent RAG 的过程。强调 `crawler.py`、`database.py`、`app_review.py` 都已随 demo 打包，评审可以直接打开源码。
+
 滚动到 SFX Lab。这里覆盖参考网页音效生成器的主要能力，并加入 Agent 工作流：
 
 1. 选择 click、explosion、laserShoot、footstepGravel 等预设。
@@ -50,4 +62,12 @@ Project View 里的 clip 可以真实试听，顶部倒退、播放、停止按�
 
 ## 4:40 - 5:00 价值总结
 
-这个 demo 的价值是让游戏音频工作者把时间从重复操作拿回到声音设计上。创新点在于把 Agent、REAPER 自动化、真实素材库、程序化 SFX、Wwise/Unity 交付和团队知识库结合，而不是停留在通用聊天。
+这个 demo 的价值是让游戏音频工作者把时间从重复操作拿回到声音设计上。创新点在于把 Agent、REAPER 自动化、真实素材库、程序化 SFX、Wwise/Unity 交付、团队知识库和社区知识采集审核结合，而不是停留在通用聊天。
+
+## 评审材料怎么讲
+
+1. Demo 展示：官网、本地应用、真实 Agent、Knowledge Ops、SFX Lab、Project View、Bridge 状态。
+2. 核心代码：`web-agent-core.js`、`reaforge_http_bridge.py`、`reaforge_reaper_companion.lua`、`sfx-workbench.js`、`knowledge-crawler/reaper-community-crawler`。
+3. 项目亮点：自然语言把声音需求落到 REAPER 和交付资产，且可以持续吸收社区经验。
+4. AI 亮点：意图识别、工具路由、SFX 参数化、RAG 知识工程、AI 分类清洗、人类审核。
+5. 补充信息：演示版不做收费系统，重点展示完整闭环、创新点和可落地工程路径。

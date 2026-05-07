@@ -1,5 +1,16 @@
 # ReaForge Live Agent Bridge
 
+## Companion shows Offline but `/health` has REAPER version
+
+If `http://127.0.0.1:8765/health` already shows `reaperVersion` and `project`, the Lua companion is writing heartbeat data. If the page still says `REAPER Companion Offline`, use the fixed scripts in this build:
+
+1. Close the current `start_live_bridge.bat` / PowerShell bridge window.
+2. Run `bridge/start_live_bridge.bat` again.
+3. In REAPER, load and run `bridge/reaforge_reaper_companion.lua` from the same extracted demo folder.
+4. Refresh `/health`. `heartbeatAgeMs` should stay below `8000`, and `reaperConnected` should become `true`.
+
+This build also keeps a compatibility fallback in the Python bridge: if an older Lua script writes REAPER's local timer instead of epoch time, the bridge uses `heartbeat.txt` file modification time to avoid a false Offline state.
+
 这个目录包含“真实 Agent 非模拟模式”的本地桥接组件。
 
 ## 组件

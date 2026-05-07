@@ -1,6 +1,29 @@
 # ReaForge Agent Demo
 
+## REAPER 音频搭子人格升级
+
+本版已把 `D:/7_DesignerSoftware/Feishu-to-REAPER-Agent-main` 与 Codex 本地 skill `feishu-reaper-agent` 的人格规则封装进 demo：`knowledge/FeishuReaperAgent`。网页里的 Agent 面板现在会先理解用户的听感、素材类型和交付目标，再决定是给制作建议、追问关键信息，还是通过 bridge 生成真实 REAPER 命令。
+
+演示时可以直接输入自然语言，例如“脚步有点软，做硬一点的石地变体”“爆炸太糊，查峰值和低中频堆积”“把 UI 点击声整理成 Unity/Wwise 交付”。Agent 会用游戏音频语境回答，并同步更新计划、Project View、ReaScript 预览和 Live bridge payload。
+
+## 网页内置 Agent 对话
+
+`REAPER 音频搭子 Live` 现在可直接在网页中对话，不再要求先启动 bridge 才能回复。“你好”会正常进入聊天；涉及播放、停止、录音、轨道创建、素材变体、QA marker、EQ、压缩、混响、渲染、Unity/Wwise 交付等 REAPER 意图时，网页会自动捕捉成右侧命令预览。Bridge 在线时自动同步到真实 REAPER；Bridge 不在线时仍可完整演示 Agent 判断、计划和 payload。
+
 面向游戏音频工作者的 REAPER AI Agent 演示项目。Demo 覆盖官网入口、本地应用、真实案例试听、SFX 生成、GameAudioDesigner 知识包、真实本机 Bridge、REAPER ReaScript 同步、QA 与交付说明。
+
+## REAPER Knowledge Ops 新增模块
+
+已合并 `D:/7_DesignerSoftware/20260505/20260505` 的社区知识库工程，源码位于 `knowledge-crawler/reaper-community-crawler`。
+
+这个模块补齐了 Agent 的“长期学习”能力：
+
+- `crawler.py`：基于 Playwright 的 REAPER 中文社区异步爬虫，支持日期/关键词筛选、增量更新、图片本地化和流式处理。
+- `database.py`：SQLite 知识库封装，包含 posts schema、WAL、索引、审核字段、多模态状态、元数据硬过滤和标签检索接口。
+- `app_review.py`：Streamlit 人工审核后台，支持分类/标签/审核状态筛选、重新 AI 分类、视觉支持开关和统一保存。
+- `README_Crawler.md`：原始操作说明和架构文档。
+
+官网新增 “REAPER Knowledge Ops” 板块，用可交互方式展示 Fetch -> Clean -> AI Categorize -> Human Review -> RAG Publish。它的价值是让 Agent 不只会执行 REAPER 命令，还能从社区经验、脚本分享、技巧帖和 QA 帖中形成可审核、可追溯、可复用的知识来源。
 
 ## 直接运行
 
@@ -65,15 +88,23 @@
 
 ### 完整性与价值 50%
 
-Demo 覆盖痛点、官网下载、本地应用、AI 对话、本地知识库、真实音效库试听、SFX 生成、真实 Bridge、REAPER 控制、脚本生成、执行反馈、QA、历史管理和交付导出。价值是把“想一个声音 -> 查团队方法库 -> 搜素材/生成素材 -> 试听 -> 命名 -> 导入 REAPER -> 检查 -> 交付”连成可落地链路。
+Demo 覆盖痛点、官网下载、本地应用、AI 对话、本地知识库、社区知识采集审核、真实音效库试听、SFX 生成、真实 Bridge、REAPER 控制、脚本生成、执行反馈、QA、历史管理和交付导出。价值是把“想一个声音 -> 查团队/社区方法库 -> 搜素材/生成素材 -> 试听 -> 命名 -> 导入 REAPER -> 检查 -> 交付”连成可落地链路。
 
 ### 创新性 25%
 
-不是通用 DAW 聊天机器人，而是面向游戏音频资产生产：自然语言驱动声音设计参数、真实音效库、REAPER 项目同步、SFXR/Footsteppr 合成、Wwise/Unity 交付、团队知识包复用。
+不是通用 DAW 聊天机器人，而是面向游戏音频资产生产：自然语言驱动声音设计参数、真实音效库、REAPER 项目同步、SFXR/Footsteppr 合成、Wwise/Unity 交付、团队知识包复用，以及 REAPER 社区经验的 AI 清洗、审核和 RAG 发布。
 
 ### 技术实现性 25%
 
-架构以本地 Bridge + Agent Planner + Tool Router + REAPER ReaScript API 为核心。静态页面负责交互与展示；真实模式通过本机 Python HTTP bridge 和 REAPER Lua companion 执行；SFX Lab 用浏览器 Web Audio 真实生成 WAV。
+架构以本地 Bridge + Agent Planner + Tool Router + REAPER ReaScript API 为核心。静态页面负责交互与展示；真实模式通过本机 Python HTTP bridge 和 REAPER Lua companion 执行；SFX Lab 用浏览器 Web Audio 真实生成 WAV；Knowledge Ops 通过 Playwright、AI 分类器、SQLite、Streamlit 审核后台和元数据检索接口支撑 RAG。
+
+## 总项目结果展示
+
+1. Demo 展示：打开 `index.html` 可查看官网、本地应用、真实 Agent、SFX Lab、Knowledge Ops、架构与评分映射；启动 bridge 后可连接真实 REAPER。
+2. 核心代码展示：`web-agent-core.js`、`bridge/reaforge_http_bridge.py`、`bridge/reaforge_reaper_companion.lua`、`sfx-workbench.js`、`knowledge-crawler/reaper-community-crawler/*.py`。
+3. 项目亮点：自然语言到 REAPER 执行、可播放音效生成、真实素材库试听、Unity/Wwise 交付、社区知识库审核发布。
+4. AI 亮点：意图识别、任务分解、RAG 知识工程、SFX 参数规划、AI 分类清洗、人机协同审核、本地工具执行。
+5. 补充信息：演示版不包含收费系统；下载包包含源码与静态演示，不包含 `.env`。
 
 ## 公开参考
 

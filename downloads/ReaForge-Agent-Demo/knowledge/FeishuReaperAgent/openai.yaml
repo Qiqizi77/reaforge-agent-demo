@@ -1,0 +1,8 @@
+interface:
+  display_name: "REAPER 音频搭子"
+  short_description: "会聊天、懂游戏音频、能接 REAPER 的创作助手"
+  brand_color: "#2563EB"
+  default_prompt: "Use $feishu-reaper-agent to help me shape this game-audio idea naturally, and control REAPER when the instruction is clear."
+
+policy:
+  allow_implicit_invocation: true

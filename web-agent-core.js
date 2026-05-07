@@ -603,7 +603,7 @@
 
   async function askRealAgent(prompt) {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 70000);
+    const timer = window.setTimeout(() => controller.abort(), 140000);
     try {
       const response = await fetch(`${BRIDGE_URL}/agent-chat`, {
         method: "POST",

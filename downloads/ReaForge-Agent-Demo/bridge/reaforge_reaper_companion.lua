@@ -55,7 +55,10 @@ local function write_kv(path, data)
 end
 
 local function now_ms()
-  return math.floor(reaper.time_precise() * 1000)
+  -- Must use epoch time because the Python bridge compares this value with time.time().
+  -- reaper.time_precise() is only a local monotonic timer and makes the bridge think
+  -- the heartbeat is ancient.
+  return math.floor(os.time() * 1000)
 end
 
 local function project_name()
@@ -227,16 +230,90 @@ local function action_agent_note(command)
   return "Added a REAPER marker containing the live Agent request."
 end
 
+local function action_transport_play()
+  reaper.Main_OnCommand(1007, 0)
+  return "Started REAPER playback."
+end
+
+local function action_transport_stop()
+  reaper.Main_OnCommand(1016, 0)
+  return "Stopped REAPER playback."
+end
+
+local function action_transport_record()
+  reaper.Main_OnCommand(1013, 0)
+  return "Started REAPER recording."
+end
+
+local function action_create_track(command)
+  local category = command.category or "sfx"
+  local track = track_for_category(category)
+  reaper.SetOnlyTrackSelected(track)
+  add_marker(reaper.GetCursorPosition(), "Agent track ready: " .. category)
+  return "Created or selected Agent track for " .. category .. "."
+end
+
+local function selected_or_category_track(command)
+  local track = reaper.GetSelectedTrack(0, 0)
+  if track then return track end
+  return track_for_category(command.category or "sfx")
+end
+
+local function action_apply_eq(command)
+  local track = selected_or_category_track(command)
+  reaper.TrackFX_AddByName(track, "ReaEQ (Cockos)", false, -1)
+  add_marker(reaper.GetCursorPosition(), "ReaEQ start: HPF 80-120Hz / trim mud or harshness")
+  return "Added ReaEQ starting point to the selected/category track."
+end
+
+local function action_apply_compression(command)
+  local track = selected_or_category_track(command)
+  reaper.TrackFX_AddByName(track, "ReaComp (Cockos)", false, -1)
+  add_marker(reaper.GetCursorPosition(), "ReaComp start: ratio 2:1-4:1 / attack 5-20ms / release 60-150ms")
+  return "Added ReaComp starting point to the selected/category track."
+end
+
+local function action_apply_space(command)
+  local track = selected_or_category_track(command)
+  reaper.TrackFX_AddByName(track, "ReaVerbate (Cockos)", false, -1)
+  add_marker(reaper.GetCursorPosition(), "Space start: short pre-delay / controlled decay / keep dry signal readable")
+  return "Added a space-design starting point to the selected/category track."
+end
+
+local function action_render_queue(command)
+  local cursor = reaper.GetCursorPosition()
+  local base = safe_name(command.nameBase or "Agent_Render_Queue")
+  add_region(cursor, cursor + 2.0, base .. "_render_queue")
+  add_marker(cursor, "Render/export queue staged by Agent")
+  return "Created render/export queue region."
+end
+
 local function execute_command(command)
   local action = command.action or "agent_note"
   reaper.Undo_BeginBlock()
   local message
-  if action == "create_variations" then
+  if action == "transport_play" then
+    message = action_transport_play()
+  elseif action == "transport_stop" then
+    message = action_transport_stop()
+  elseif action == "transport_record" then
+    message = action_transport_record()
+  elseif action == "create_track" then
+    message = action_create_track(command)
+  elseif action == "create_variations" then
     message = action_create_variations(command)
   elseif action == "create_sfx_placeholder" then
     message = action_create_sfx_placeholder(command)
   elseif action == "qa_markers" then
     message = action_qa_markers(command)
+  elseif action == "apply_eq_starting_point" then
+    message = action_apply_eq(command)
+  elseif action == "apply_compression_starting_point" then
+    message = action_apply_compression(command)
+  elseif action == "space_design_starting_point" then
+    message = action_apply_space(command)
+  elseif action == "render_or_export_queue" then
+    message = action_render_queue(command)
   elseif action == "unity_handoff" then
     message = action_unity_handoff(command)
   elseif action == "wwise_handoff" then

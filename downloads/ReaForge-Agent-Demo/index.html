@@ -25,10 +25,12 @@
       <nav class="nav-links" aria-label="主导航">
         <a href="#demo">演示</a>
         <a href="#live-agent">真实 Agent</a>
+        <a href="#knowledge-ops">知识库</a>
         <a href="#sfx-lab">SFX 生成</a>
         <a href="#workflow">工作流</a>
         <a href="#architecture">架构</a>
         <a href="#scorecard">评分点</a>
+        <a href="#project-showcase">成果</a>
       </nav>
       <a class="header-download" href="downloads/ReaForge-Agent-Demo.zip" download>
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -67,6 +69,7 @@
             <span>REAPER Bridge</span>
             <span>Lua ReaScript</span>
             <span>Web Audio SFX</span>
+            <span>Community RAG</span>
             <span>UCS 命名</span>
             <span>Wwise / Unity Handoff</span>
           </div>
@@ -399,6 +402,151 @@
         </div>
       </section>
 
+      <section id="knowledge-ops" class="knowledge-ops-section" aria-labelledby="knowledge-ops-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">REAPER Knowledge Ops</p>
+          <h2 id="knowledge-ops-title">新增社区知识库采集、AI 清洗分类、人工审核与 Agent RAG 发布闭环</h2>
+          <p class="section-copy">
+            合并自 `D:\7_DesignerSoftware\20260505`：用 Playwright 抓取 REAPER 中文社区帖子，AI
+            提炼分类、标签、摘要、核心逻辑、使用步骤和常见坑点，再进入 SQLite 与 Streamlit 审核后台，最后作为 Agent 回答和 REAPER 操作建议的知识来源。
+          </p>
+        </div>
+
+        <div class="knowledge-ops-shell">
+          <aside class="knowledge-source-panel" aria-label="知识库源码包">
+            <div class="source-package">
+              <p class="label">Merged Source Package</p>
+              <strong>knowledge-crawler/reaper-community-crawler</strong>
+              <span>Playwright crawler + SQLite + Streamlit review console</span>
+            </div>
+            <div class="code-link-grid">
+              <a href="knowledge-crawler/reaper-community-crawler/crawler.py" target="_blank" rel="noreferrer">crawler.py</a>
+              <a href="knowledge-crawler/reaper-community-crawler/database.py" target="_blank" rel="noreferrer">database.py</a>
+              <a href="knowledge-crawler/reaper-community-crawler/app_review.py" target="_blank" rel="noreferrer">app_review.py</a>
+              <a href="knowledge-crawler/reaper-community-crawler/README_Crawler.md" target="_blank" rel="noreferrer">README</a>
+            </div>
+            <div class="knowledge-command-box">
+              <p class="label">Local Runbook</p>
+              <pre>python crawler.py
+streamlit run app_review.py --server.port 8502</pre>
+            </div>
+            <div class="knowledge-metrics" aria-label="知识库价值指标">
+              <div>
+                <strong id="knowledgeMetricPosts">18</strong>
+                <span>待采集帖子</span>
+              </div>
+              <div>
+                <strong id="knowledgeMetricReviewed">7</strong>
+                <span>已审核知识</span>
+              </div>
+              <div>
+                <strong id="knowledgeMetricReady">5</strong>
+                <span>可进入 RAG</span>
+              </div>
+            </div>
+          </aside>
+
+          <section class="knowledge-pipeline-panel" aria-label="AI 知识库流水线">
+            <div class="pipeline-toolbar">
+              <div>
+                <p class="label">Pipeline Demo</p>
+                <strong id="knowledgeStageTitle">Fetch community posts</strong>
+              </div>
+              <div class="pipeline-actions">
+                <button type="button" data-knowledge-stage="fetch">抓取</button>
+                <button type="button" data-knowledge-stage="classify">AI 分类</button>
+                <button type="button" data-knowledge-stage="review">人工审核</button>
+                <button type="button" data-knowledge-stage="publish">发布到 Agent</button>
+              </div>
+            </div>
+            <div class="pipeline-steps" aria-label="知识流水线步骤">
+              <div class="pipeline-step active" data-pipeline-step="fetch">
+                <span>01</span>
+                <strong>Fetch</strong>
+                <p>Playwright 登录社区，按日期/关键词增量抓取帖子和图片。</p>
+              </div>
+              <div class="pipeline-step" data-pipeline-step="clean">
+                <span>02</span>
+                <strong>Clean</strong>
+                <p>过滤表情、感谢语、图片元数据，保留可学习的技术内容。</p>
+              </div>
+              <div class="pipeline-step" data-pipeline-step="classify">
+                <span>03</span>
+                <strong>AI Categorize</strong>
+                <p>输出 Resource、Skill、QA、Project、Other 和 3 个关键标签。</p>
+              </div>
+              <div class="pipeline-step" data-pipeline-step="review">
+                <span>04</span>
+                <strong>Human Review</strong>
+                <p>Streamlit 后台统一保存分类、标签、视觉支持和技能帖状态。</p>
+              </div>
+              <div class="pipeline-step" data-pipeline-step="publish">
+                <span>05</span>
+                <strong>RAG Publish</strong>
+                <p>SQLite 硬过滤 + 标签检索，把已审核帖子交给 Agent 引用。</p>
+              </div>
+            </div>
+
+            <div class="knowledge-review-console" aria-label="审核后台演示">
+              <div class="review-sidebar">
+                <p class="label">Filters</p>
+                <button type="button" class="active" data-knowledge-filter="all">全部</button>
+                <button type="button" data-knowledge-filter="Resource">Resource</button>
+                <button type="button" data-knowledge-filter="Skill">Skill</button>
+                <button type="button" data-knowledge-filter="QA">QA</button>
+                <button type="button" data-knowledge-filter="Project">Project</button>
+              </div>
+              <div class="review-detail">
+                <div class="review-detail-head">
+                  <div>
+                    <p class="label">AI Extracted Knowledge</p>
+                    <strong id="knowledgePostTitle">脚步素材批量变体脚本分享</strong>
+                  </div>
+                  <span id="knowledgePostBadge">Resource</span>
+                </div>
+                <p id="knowledgeSummary">提供一个 Lua 脚本，用于把选中的脚步 item 批量复制成轻微 pitch/time 随机的可交付变体。</p>
+                <div id="knowledgeTags" class="knowledge-tags"></div>
+                <div class="review-fields">
+                  <div>
+                    <span>core_logic</span>
+                    <p id="knowledgeCore">保留原始 item，复制到同轨道或目标轨，随机扰动 pitch 与 start offset，并按 UCS 风格补齐序号。</p>
+                  </div>
+                  <div>
+                    <span>usage_steps</span>
+                    <p id="knowledgeSteps">选择素材 -> 运行 ReaScript -> 检查 region/命名 -> 导出到 Unity/Wwise 表。</p>
+                  </div>
+                  <div>
+                    <span>troubleshooting</span>
+                    <p id="knowledgeTrouble">避免覆盖原始 take；随机范围过大会破坏材质一致性；批量操作需要 undo block。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside class="agent-rag-panel" aria-label="Agent RAG 效果">
+            <p class="label">Agent Answer Upgrade</p>
+            <strong>从“会执行”升级为“会吸收社区经验再执行”</strong>
+            <div class="rag-query-box">
+              <span>用户问题</span>
+              <p>脚步变体怎么做才不会机械重复？</p>
+            </div>
+            <div class="rag-answer-box">
+              <span>RAG 增强回答</span>
+              <p id="knowledgeAgentAnswer">
+                先用已审核 Skill/Resource 帖过滤出脚步、Lua、随机化相关知识，再给出 REAPER 内可执行步骤：保留原素材、限制 pitch 在 ±3%、随机起点小于 20ms、写入 ready region，并让 Lua companion 在 undo block 内执行。
+              </p>
+            </div>
+            <ul class="rag-proof-list">
+              <li>增量更新：`check_needs_update()` 避免重复抓取</li>
+              <li>人工闭环：`app_review.py` 修正 AI 分类并标记审核</li>
+              <li>工程接口：`get_posts_by_metadata()` 给 Agent 做硬过滤</li>
+              <li>可扩展：预留多模态图片分析与技术手册字段</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
       <section id="sfx-lab" class="sfx-section" aria-labelledby="sfx-title">
         <div class="section-heading compact">
           <p class="eyebrow">AI Game SFX Lab</p>
@@ -595,21 +743,70 @@
           <p class="eyebrow">评分维度映射</p>
           <h2 id="score-title">Demo 直接围绕完整性、创新性、技术实现性展开</h2>
         </div>
-        <div class="score-grid">
-          <article>
+        <div class="score-grid expanded">
+          <article class="score-card">
             <span>50%</span>
             <h3>完整性与价值</h3>
-            <p>痛点、官网下载、本地应用、SFX 生成、对话控制、脚本生成、REAPER 项目变化、导出交付与 QA 记录组成闭环。</p>
+            <ul>
+              <li><strong>解决痛点：</strong>游戏音频制作中批量变体、命名、QA、REAPER 自动化、Unity/Wwise 交付和知识复用都高度重复且容易出错。</li>
+              <li><strong>AI 关键作用：</strong>把自然语言需求拆成声音设计判断、REAPER payload、SFX 合成参数、知识库检索与交付计划。</li>
+              <li><strong>闭环落地：</strong>官网下载安装包，本地 bridge 连接真实 REAPER，Lua companion 执行，SFX 可播放下载，知识库可采集审核后进入 RAG。</li>
+              <li><strong>Demo 稳定：</strong>网页静态可演示；bridge/companion 在线时可真实同步；Agent 离线时仍有降级演示路径。</li>
+              <li><strong>实际价值：</strong>减少素材复制、脚本查询、命名检查、交付整理和经验检索时间，适合小团队快速迭代。</li>
+            </ul>
           </article>
-          <article>
+          <article class="score-card">
             <span>25%</span>
             <h3>创新性</h3>
-            <p>把通用 REAPER Agent 聚焦到游戏音频：自然语言生成 WAV、UCS、随机变体、交互音频 QA、引擎地址表和中间件交接。</p>
+            <ul>
+              <li><strong>AI 相关创新：</strong>垂直 Agent 同时覆盖对话、REAPER 控制、Web Audio SFX、社区知识库 RAG 和人工审核。</li>
+              <li><strong>差异化亮点：</strong>不是通用聊天机器人，而是围绕游戏音频资产生命周期，从“生成声音”到“放进 REAPER/引擎”。</li>
+              <li><strong>可复用推广：</strong>同一架构可替换成 Wwise、Unity、FMOD、Nuendo、素材库检索或团队私有知识库。</li>
+            </ul>
           </article>
-          <article>
+          <article class="score-card">
             <span>25%</span>
             <h3>技术实现性</h3>
-            <p>基于 Web Audio、公开 ReaScript API、Lua Bridge、工具路由和可撤销执行设计，演示版稳定复现核心机制。</p>
+            <ul>
+              <li><strong>AI 深度：</strong>LLM/本地 Agent 负责意图理解、任务分解、RAG 检索、SFX 参数化、ReaScript 操作解释和执行反馈。</li>
+              <li><strong>架构合理：</strong>前端展示与交互、本机 Python bridge、REAPER Lua companion、Feishu Agent CLI、知识库 SQLite 解耦。</li>
+              <li><strong>工程规范：</strong>可预览 payload、心跳检测、外部 Agent 优先、源码包随 demo 分发、敏感 `.env` 不进入下载包。</li>
+              <li><strong>扩展性：</strong>可接真实音频模型、向量库、WAAPI、团队素材库、云端协作和批处理渲染农场。</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="project-showcase" class="showcase-section" aria-labelledby="showcase-title">
+        <div class="section-heading compact">
+          <p class="eyebrow">总项目结果展示</p>
+          <h2 id="showcase-title">评审可直接查看的成果、代码、亮点与 AI 工程化说明</h2>
+        </div>
+        <div class="showcase-grid">
+          <article>
+            <span>1</span>
+            <h3>Demo 展示</h3>
+            <p>打开 `index.html` 即可展示官网、本地应用界面、真实 Agent 对话、SFX 生成器、REAPER Project View、知识库采集审核和评分映射。启动 bridge 后可用真实 REAPER 验证。</p>
+          </article>
+          <article>
+            <span>2</span>
+            <h3>核心代码展示</h3>
+            <p>`web-agent-core.js` 负责 Live 对话与自动命令捕捉；`bridge/reaforge_http_bridge.py` 对接本机 Agent 和 REAPER；`reaforge_reaper_companion.lua` 在 REAPER 侧执行；`knowledge-crawler` 展示 RAG 知识工程。</p>
+          </article>
+          <article>
+            <span>3</span>
+            <h3>项目亮点介绍</h3>
+            <p>同一个 demo 内完成“自然语言创作需求 -> 声音/知识判断 -> 可播放素材 -> REAPER 同步 -> QA/交付 -> 社区知识沉淀”的闭环。</p>
+          </article>
+          <article>
+            <span>4</span>
+            <h3>AI 亮点介绍</h3>
+            <p>人负责听感目标、审核和最终判断；AI 负责拆解任务、生成执行计划、调用工具、结构化社区经验、给出可执行且可追溯的音频工作流建议。</p>
+          </article>
+          <article>
+            <span>5</span>
+            <h3>补充信息</h3>
+            <p>演示版本不做收费系统，聚焦评分所需的完整流程、差异化功能和工程可行性。下载包包含前端、bridge、Lua companion、本地 Agent 封装与知识库源码。</p>
           </article>
         </div>
       </section>
@@ -625,6 +822,7 @@
           <a href="https://mowangblog.github.io/game-sfx-generator-web/" target="_blank" rel="noreferrer">Game SFX Generator Web</a>
           <a href="https://github.com/audiokinetic/ReaWwise" target="_blank" rel="noreferrer">Audiokinetic ReaWwise</a>
           <a href="https://www.lkctools.com/" target="_blank" rel="noreferrer">LKC Tools game-audio workflows</a>
+          <a href="knowledge-crawler/reaper-community-crawler/README_Crawler.md" target="_blank" rel="noreferrer">Merged Knowledge Crawler</a>
         </div>
       </section>
     </main>
@@ -636,5 +834,8 @@
 
     <script src="app.js"></script>
     <script src="sfx-workbench.js"></script>
+    <script src="agent-persona.js"></script>
+    <script src="web-agent-core.js"></script>
+    <script src="knowledge-crawler-demo.js"></script>
   </body>
 </html>
